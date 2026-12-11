@@ -226,3 +226,21 @@ extension LocalAudioTrack {
         }
     }
 }
+
+public extension LocalAudioTrack {
+    /// Changes the bitrate of the live sender without publishing the track again.
+    /// Returns the previous one, or nil when the track is not being sent.
+    @nonobjc func setMaxBitrate(_ bitrate: Int) async -> Int? {
+        guard let sender = _state.rtpSender else { return nil }
+        return await RTC.run {
+            // Changing the parameters in place does not work; they are set back as a whole.
+            let parameters = sender.raw.parameters
+            guard let was = parameters.encodings.first?.maxBitrateBps?.intValue else { return nil }
+            if was != bitrate {
+                for encoding in parameters.encodings { encoding.maxBitrateBps = NSNumber(value: bitrate) }
+                sender.raw.parameters = parameters
+            }
+            return was
+        }
+    }
+}

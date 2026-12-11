@@ -416,9 +416,8 @@ extension Room {
                     return
                 }
 
-                // Full reconnect failed, give up
-                guard currentMode != .full else { return }
-
+                // A failed full reconnect is tried again in full. Returning here reported it as a success:
+                // the room said it was connected without any connection.
                 self.log("[Connect] Starting retry attempt \(currentAttempt)/\(totalAttempts) with mode: \(currentMode)")
 
                 // Try full reconnect for the final attempt
